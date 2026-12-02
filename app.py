@@ -14,10 +14,16 @@ from tkinter import filedialog, messagebox, ttk
 def extract(text):
     lines = [line.strip() for line in unicodedata.normalize("NFKC", text).splitlines() if line.strip()]
     postal = re.search(r"(?<!\d)(\d{3})\s*[-‐－]?\s*(\d{4})(?!\d)", "\n".join(lines))
-    address = next((line for line in lines if re.search(r"東京都|北海道|(?:京都|大阪)府|[一-龯]{2,3}県|[一-龯]+[市区郡]", line)), "")
-    name = next((re.sub(r"\s*様$", "", line) for line in lines if line.endswith("様") and line != address), "")
-    if not name and address:
-        after = lines[lines.index(address) + 1:]
+    address_index = next(
+        (index for index, line in enumerate(lines)
+         if re.search(r"東京都|北海道|(?:京都|大阪)府|[一-龯]{2,3}県|[一-龯]+[市区郡]", re.sub(r"\s+", "", line))),
+        None,
+    )
+    address = re.sub(r"\s+", "", lines[address_index]) if address_index is not None else ""
+    name = next((re.sub(r"\s*様$", "", line) for index, line in enumerate(lines)
+                 if line.endswith("様") and index != address_index), "")
+    if not name and address_index is not None:
+        after = lines[address_index + 1:]
         name = next((line for line in after if re.fullmatch(r"[一-龯ぁ-んァ-ヶ々\s]{2,20}", line)), "")
     return name, "-".join(postal.groups()) if postal else "", address
 
