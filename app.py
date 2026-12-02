@@ -92,8 +92,30 @@ def main(data_dir=None):
     database = sqlite3.connect(data_dir / "contacts.sqlite3")
     with database:
         database.execute("CREATE TABLE IF NOT EXISTS contacts (name TEXT, postal TEXT, address TEXT)")
-    for row in database.execute("SELECT name, postal, address FROM contacts ORDER BY rowid"):
-        table.insert("", "end", values=row)
+    for row_id, *row in database.execute("SELECT rowid, name, postal, address FROM contacts ORDER BY rowid"):
+        table.insert("", "end", iid=str(row_id), values=row)
+    editing_id = None
+
+    def reset_form():
+        nonlocal editing_id
+        editing_id = None
+        for field in fields:
+            field.set("")
+        raw.delete("1.0", "end")
+        register.configure(text="住所録に登録")
+
+    def edit_row():
+        nonlocal editing_id
+        selected = table.selection()
+        if not selected:
+            status.set("修正する行を一覧から選んでください。")
+            return
+        reset_form()
+        editing_id = selected[0]
+        for field, value in zip(fields, table.item(editing_id, "values")):
+            field.set(value)
+        register.configure(text="修正を保存")
+        status.set("入力欄で修正し、変更を保存してください。")
 
     def open_image():
         path = filedialog.askopenfilename(filetypes=[("画像", "*.jpg *.jpeg *.png *.tif *.tiff *.bmp")])
@@ -109,7 +131,7 @@ def main(data_dir=None):
         if not content.strip():
             status.set("文字が見つかりませんでした。画像の向きや切り抜き範囲を確認してください。")
             return
-        raw.delete("1.0", "end")
+        reset_form()
         raw.insert("1.0", content)
         for field, value in zip(fields, extract(content)):
             field.set(value)
@@ -123,15 +145,19 @@ def main(data_dir=None):
             return
         try:
             with database:
-                database.execute("INSERT INTO contacts VALUES (?, ?, ?)", row)
+                if editing_id is None:
+                    cursor = database.execute("INSERT INTO contacts VALUES (?, ?, ?)", row)
+                else:
+                    database.execute("UPDATE contacts SET name=?, postal=?, address=? WHERE rowid=?", (*row, editing_id))
         except sqlite3.Error:
             messagebox.showerror("保存エラー", "住所録に書き込めませんでした。")
             return
-        table.insert("", "end", values=row)
-        for field in fields:
-            field.set("")
-        raw.delete("1.0", "end")
-        status.set("登録しました。CSVに保存できます。")
+        if editing_id is None:
+            table.insert("", "end", iid=str(cursor.lastrowid), values=row)
+        else:
+            table.item(editing_id, values=row)
+        reset_form()
+        status.set("保存しました。CSVに書き出せます。")
 
     def save():
         rows = [table.item(item, "values") for item in table.get_children()]
@@ -148,7 +174,10 @@ def main(data_dir=None):
             status.set(f"{len(rows)}件をCSVに保存しました。")
 
     ttk.Button(controls, text="画像を選んで読み取る", command=open_image).pack(side="left")
-    ttk.Button(buttons, text="住所録に登録", command=add_row).pack(side="left")
+    register = ttk.Button(buttons, text="住所録に登録", command=add_row)
+    register.pack(side="left")
+    ttk.Button(buttons, text="選択行を修正", command=edit_row).pack(side="left", padx=6)
+    ttk.Button(buttons, text="入力をクリア", command=reset_form).pack(side="left")
     ttk.Button(buttons, text="CSVに保存", command=save).pack(side="right")
     root.mainloop()
     database.close()
