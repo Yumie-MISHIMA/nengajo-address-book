@@ -31,6 +31,12 @@ def export_csv(rows):
     return output.getvalue().encode("utf-8-sig")
 
 
+def normalize_postal(value):
+    value = unicodedata.normalize("NFKC", value).strip().removeprefix("〒").strip()
+    match = re.fullmatch(r"([0-9]{3})\s*[-‐−]?\s*([0-9]{4})", value)
+    return "-".join(match.groups()) if match else ""
+
+
 def recognize(path, vertical):
     executable = shutil.which("tesseract")
     if not executable:
@@ -45,7 +51,7 @@ def recognize(path, vertical):
     return result.stdout.decode("utf-8")
 
 
-def main():
+def main(data_dir=None):
     root = tk.Tk()
     root.title("年賀状住所録メーカー")
     root.geometry("800x610")
@@ -74,7 +80,8 @@ def main():
     table.pack(fill="both", expand=True)
     status = tk.StringVar(value="画像は端末内で処理します。")
     ttk.Label(frame, textvariable=status).pack(anchor="w", pady=6)
-    data_dir = Path(os.environ["LOCALAPPDATA"]) / "NengajoAddressBook"
+    if data_dir is None:
+        data_dir = Path(os.environ["LOCALAPPDATA"]) / "NengajoAddressBook"
     data_dir.mkdir(parents=True, exist_ok=True)
     database = sqlite3.connect(data_dir / "contacts.sqlite3")
     with database:
@@ -93,6 +100,9 @@ def main():
         except (OSError, subprocess.SubprocessError):
             status.set("読み取りに失敗しました。Tesseractと日本語データを確認してください。")
             return
+        if not content.strip():
+            status.set("文字が見つかりませんでした。画像の向きや切り抜き範囲を確認してください。")
+            return
         raw.delete("1.0", "end")
         raw.insert("1.0", content)
         for field, value in zip(fields, extract(content)):
@@ -101,7 +111,8 @@ def main():
 
     def add_row():
         row = [field.get().strip() for field in fields]
-        if not all(row) or not re.fullmatch(r"[0-9]{3}-[0-9]{4}", row[1]):
+        row[1] = normalize_postal(row[1])
+        if not all(row):
             messagebox.showwarning("入力確認", "氏名・住所と、123-4567形式の郵便番号を入力してください。")
             return
         try:
