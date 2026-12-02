@@ -5,4 +5,7 @@ __pycache__/
 *.jpg
 *.jpeg
 *.png
+!docs/screenshots/01-before.png
+!docs/screenshots/02-corrected.png
+!docs/screenshots/03-registered.png
 tessdata/
