@@ -1,5 +1,6 @@
 __pycache__/
 *.csv
+!docs/samples/sample-address-book.csv
 *.sqlite3
 *.env
 *.jpg

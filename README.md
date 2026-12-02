@@ -44,6 +44,8 @@ OCRや候補抽出は印刷文字を主に想定しています。手書きや�
 
 ![住所録への登録後の画面](docs/screenshots/03-registered.png)
 
+架空データ1件を保存したファイルを確認できます。[CSV](docs/samples/sample-address-book.csv)・[Excel（.xlsx）](docs/samples/sample-address-book.xlsx)
+
 ## データの保管
 
 画像はTesseractが端末内で読み取ります。住所録は `%LOCALAPPDATA%\NengajoAddressBook\contacts.sqlite3` に保存されます。アプリはネットワーク通信を行いません。CSVの保存先は任意です。端末内に留める場合はクラウド同期対象外の場所を選んでください。
