@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light;
+  font: 100%/1.6 system-ui, sans-serif;
+  background: #f7f3ed;
+  color: #27201c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  max-width: 44rem;
+  margin: auto;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left));
+  overflow-wrap: anywhere;
+}
+h1 { font-size: clamp(1.4rem, 5vw, 2rem); }
+h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+p { margin: .5rem 0; }
+section {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid #ded2c8;
+  border-radius: .75rem;
+  background: white;
+}
+form, .actions { display: grid; gap: .75rem; }
+label { display: block; font-weight: 600; }
+input, textarea, button, summary { font: inherit; }
+input:not([type="checkbox"]), textarea, button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: .45rem .65rem;
+  border: 1px solid #8e7d73;
+  border-radius: .4rem;
+}
+input[type="file"] { margin-block: .25rem .75rem; }
+.check { display: flex; align-items: center; min-height: 44px; gap: .5rem; }
+.check input { width: 1.2rem; height: 1.2rem; }
+button { cursor: pointer; color: #57291d; background: #fff8f2; font-weight: 600; }
+button:disabled { opacity: .6; cursor: default; }
+#save, #scan { background: #783524; color: white; border-color: #783524; }
+:focus-visible { outline: 3px solid #235e9a; outline-offset: 2px; }
+#preview { width: 100%; max-height: 20rem; object-fit: contain; margin-top: .75rem; }
+summary { min-height: 44px; padding-block: .5rem; cursor: pointer; }
+pre { white-space: pre-wrap; }
+#contacts { list-style: none; padding: 0; }
+#contacts li { padding-block: .75rem; border-top: 1px solid #ded2c8; }
+#contacts p { white-space: pre-wrap; }
+@media (min-width: 36rem) {
+  .actions { grid-template-columns: 1fr 1fr; }
+}
